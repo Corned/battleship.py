@@ -27,4 +27,4 @@ class MapCell:
         if self.hit:
             return "o" # water has been hit
 
-        return " " # water has not been hit
+        return "·" # water has not been hit

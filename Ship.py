@@ -1,16 +1,13 @@
 class Ship:
-    def __init__(self, parts):
+    def __init__(self, name, parts):
+        self.name = name
         self.parts = parts
 
-    def hit(self, x, y):
-        for part in self.parts:
-            if part.x == x and part.y == y:
-                part.hit()
-                return True
-        return False
+        for part in parts:
+            part.ship = self
 
     def is_sunk(self):
-        return all(part.is_hit for part in self.parts)
+        return all(part.hit for part in self.parts)
 
     def __str__(self):
-        return f"Ship({self.parts})"
+        return f"Ship({self.name}, {self.parts})"
