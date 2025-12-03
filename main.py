@@ -4,7 +4,7 @@ def main():
     print("Welcome to Battleship!\n\n")
 
     playerState = State()
-    cpuState = State(hidden=False)
+    cpuState = State(hidden=True)
 
     while True:
         print("Enemy's Board")
