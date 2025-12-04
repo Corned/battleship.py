@@ -130,7 +130,7 @@ class State:
 
         # Turn grid into a string
         for y in range(self.size):
-            state_str += f"{y+1:2}"
+            state_str += f"{y+1:2} "
             for x in range(self.size):
                 state_str += grid[y][x]
             state_str += "\n"
