@@ -10,9 +10,9 @@ SHIP_DATA = {
     "Destroyer": 2,
 }
 
-DEBUG = True
+DEBUG = False
 
-class GameState:
+class Game:
     def __init__(self, hidden=False, size=10):
         self.size = size
         self.ships = []
@@ -44,13 +44,23 @@ class GameState:
             y = 4
             for x in range(0, self.size, 2):
                 coordinate = self.parse_coordinate_input(f"E{x+1}")
-                if not self.is_attacked(coordinate):
-                    self.receive_attack(coordinate)
+                if not self.has_been_attacked_at(coordinate):
+                    self.receive_attack_at(coordinate)
 
             for x in range(1, self.size, 2):
                 coordinate = self.parse_coordinate_input(f"F{x+1}")
-                if not self.is_attacked(coordinate):
-                    self.receive_attack(coordinate)
+                if not self.has_been_attacked_at(coordinate):
+                    self.receive_attack_at(coordinate)
+
+    def is_game_over(self) -> bool:
+        """
+        Returns True if the game is over, False otherwise
+        """
+        return all(
+            ship_coordinate in ship.hits
+            for ship in self.ships
+            for ship_coordinate in ship.coordinates
+        )
 
     def parse_coordinate_input(self, input: str) -> Coordinate:
         """
@@ -75,13 +85,13 @@ class GameState:
 
         return Coordinate(x, y)
 
-    def is_attacked(self, coordinate: Coordinate) -> bool:
+    def has_been_attacked_at(self, coordinate: Coordinate) -> bool:
         """
         Returns True if the coordinate has been attacked, False otherwise
         """
         return coordinate in self.received_attacks
 
-    def receive_attack(self, coordinate: Coordinate) -> None | Ship:
+    def receive_attack_at(self, coordinate: Coordinate) -> None | Ship:
         """
         Returns the ship that was hit, or None if no ship was hit
         """
@@ -89,7 +99,6 @@ class GameState:
         for ship in self.ships:
             if coordinate in ship.coordinates and not coordinate in ship.hits:
                 ship.hits.append(coordinate)
-                print(f"Hit {ship.name} at {coordinate}")
                 return ship
 
         return None
@@ -106,16 +115,17 @@ class GameState:
         grid = [ ["·" for row in range(self.size)] for col in range(self.size) ]
 
         # Put ships in grid
-        for ship in self.ships:
-            for y in range(ship.size.y):
-                for x in range(ship.size.x):
-                    grid[ship.position.y + y][ship.position.x + x] = "#"
+        if not self.hidden:
+            for ship in self.ships:
+                for y in range(ship.size.y):
+                    for x in range(ship.size.x):
+                        grid[ship.position.y + y][ship.position.x + x] = "#"
 
         for attack_coordinate in self.received_attacks:
             if any(attack_coordinate in ship.coordinates for ship in self.ships):
                 grid[attack_coordinate.y][attack_coordinate.x] = "X"
             else:
-                grid[attack_coordinate.y][attack_coordinate.x] = "O"
+                grid[attack_coordinate.y][attack_coordinate.x] = "o"
 
 
         # Turn grid into a string
@@ -125,7 +135,7 @@ class GameState:
                 state_str += grid[y][x]
             state_str += "\n"
 
-        return state_str.rstrip()
+        return state_str
 
     def __repr__(self):
         return f"State(map={self.map}, ships={self.ships})"
